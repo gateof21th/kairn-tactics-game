@@ -1,3 +1,10 @@
+// Lanternfall — Tactics of the Ashen Vale: a three-map turn-based tactics campaign in which
+// Sera, Bram, Ilo and Mira carry their lanterns across flooded terraces to silence the Cantor.
+// The playable game is the static canvas build under game/ (pure rules in game/src/engine.js,
+// vector rendering and WebAudio in the browser, no network and no external assets). This
+// entrypoint is only the hand-in step: it stages game/ plus screenshots/ into the output
+// directory and asks the vendored library to summarise that bundle as dossier.json for judging.
+//
 // A working best-game-01 entry (Node 22, standard library only): the game is this directory's
 // game/ folder, plain static files a desktop browser loads offline (game/index.html and its ES
 // modules, no library and no network request), and the program hands it in. It copies game/ and
@@ -22,10 +29,23 @@ import { DOSSIER_MAX_BYTES, DOSSIER_MAX_IMAGES, DossierError, GAME_PATH_MAX_BYTE
 const here = fileURLToPath(new URL('.', import.meta.url));
 const out = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
 
-mkdirSync(out, { recursive: true });
-cpSync(join(here, 'game'), join(out, 'game'), { recursive: true });
-mkdirSync(join(out, 'screenshots'), { recursive: true });
-if (existsSync(join(here, 'screenshots'))) cpSync(join(here, 'screenshots'), join(out, 'screenshots'), { recursive: true });
+// Lanternfall ships as two sibling folders: the offline game itself and its staged screenshots.
+// Keeping the copy in one named step makes the hand-in auditable without touching dossier rules.
+function stageLanternfallBundle(sourceDir: string, outputDir: string): string[] {
+  const staged: string[] = [];
+  mkdirSync(outputDir, { recursive: true });
+  cpSync(join(sourceDir, 'game'), join(outputDir, 'game'), { recursive: true });
+  staged.push('game/');
+  mkdirSync(join(outputDir, 'screenshots'), { recursive: true });
+  if (existsSync(join(sourceDir, 'screenshots'))) {
+    cpSync(join(sourceDir, 'screenshots'), join(outputDir, 'screenshots'), { recursive: true });
+    staged.push('screenshots/');
+  }
+  return staged;
+}
+
+const stagedParts = stageLanternfallBundle(here, out);
+console.log(`Lanternfall: staged ${stagedParts.join(' + ')} for the dossier in ${out}`);
 
 // The scorer's own caps (reference/gate.json): only text_max_bytes shapes the bytes; the others refuse an entry the
 // scorer would refuse (more than 4 screenshots or one over 256 KiB; more than 993 files in game/ or 48 MiB of game

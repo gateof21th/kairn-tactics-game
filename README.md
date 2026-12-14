@@ -35,7 +35,7 @@ Keyboard: arrows/WASD move the gold cursor, Enter selects/confirms, Tab cycles r
 - **The ash thinks.** Each enemy scores every tile it can reach against every target it can hit — kills first, then expected damage on the frailest lantern, healing for the Veil Mender, cover and high ground as tie-breakers, ember cracks avoided, counterattacks respected — then walks its chosen path on screen so you can read its intent.
 - **Everything is drawn.** Units, terrain, lantern glow, particles and UI are vector canvas work in `game/src/render.js`; sound is three WebAudio oscillator voices. There are no image, font or audio files to load.
 - **Screenshots are staged, not faked.** `game/index.html?shot=start|play|end&seed=1` (see `shots.json`) arranges real game states — title, a mid-battle turn with movement/attack highlights and a live forecast, and the victory screen — and sets `window.__shotReady` when painted.
-- **Layout** follows the kit: `main.ts` hands `game/` and `screenshots/` to `/output` with a dossier built by the vendored `vendor/makefun-game.ts` (unchanged from the kit); `serve.ts` is the local static server.
+- **Layout** follows the kit: `main.ts` stages `game/` and `screenshots/` into `/output` (logging exactly what it staged, so a local run is easy to audit) with a dossier built by the vendored `vendor/makefun-game.ts`; `serve.ts` is the local static server. To rehearse the hand-in without touching `/output`, run `MAKEFUN_OUTPUT_DIR=/tmp/lantern-out node main.ts` and check that `dossier.json` appears beside the copied folders.
 
 ## License
 
